@@ -9,8 +9,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Cormorant+Garamond:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bordo: #8f2d4f;
-    --bordo-oscuro: #6b1f3a;
+    --bordo: #c85d7e;
+    --bordo-oscuro: #9c3d5e;
     --oro: #b8985a;
     --crema: #fbf6ee;
     --papel: #fffdf9;
@@ -67,6 +67,9 @@
     letter-spacing: .22em; text-transform: uppercase;
     font-size: .85rem; color: var(--gris);
   }
+
+  .logo { width: 190px; height: auto; display: block; margin: 0 auto 14px; }
+  .logo-pie { width: 120px; height: auto; display: block; margin: 0 auto 8px; }
 
   /* Aviso */
   .aviso-bar {
@@ -161,10 +164,7 @@
 <body>
 
 <header class="hero">
-  <div class="sello">
-    <div class="marca">Las Delicias<br>de Véronique</div>
-    <div class="frase">Hecho con cariño</div>
-  </div>
+  <img class="logo" src="logo.png" alt="Las Delicias de Véronique - Hecho con cariño">
   <h1>Mercado de Navidad</h1>
   <div class="subtitulo">Haz tu pedido · Recógelo en el mercadillo</div>
 </header>
@@ -289,8 +289,7 @@
 </main>
 
 <footer>
-  <div class="marca-pie">Las Delicias de Véronique</div>
-  <div class="cariño">Hecho con cariño</div>
+  <img class="logo-pie" src="logo.png" alt="Las Delicias de Véronique - Hecho con cariño">
 </footer>
 
 <script>
