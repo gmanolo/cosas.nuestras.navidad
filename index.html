@@ -132,7 +132,7 @@ function leerPedido() {
 
   const lineas = filas.filter(f => cantidad(f) > 0).map(f => {
     const c = cantidad(f), p = parseFloat(f.dataset.precio);
-    return `${c} x ${f.dataset.nombre} (${fmt(p * c)})`;
+    return { producto: f.dataset.nombre, cantidad: c, precio: p, importe: Math.round(p * c * 100) / 100 };
   });
 
   if (lineas.length === 0) { aviso.textContent = "Añade al menos un producto."; return null; }
@@ -143,8 +143,8 @@ function leerPedido() {
     nombre,
     telefono,
     recogida,
-    pedido: lineas.join(" | "),
-    total: fmt(calcularTotal()),
+    lineas,
+    total: Math.round(calcularTotal() * 100) / 100,
     notas
   };
 }
