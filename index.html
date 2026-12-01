@@ -361,11 +361,12 @@ function leerPedido() {
   if (!hora) { aviso.textContent = "Elige una hora de recogida."; return null; }
 
   const fechaLegible = new Date(fecha + "T12:00:00").toLocaleDateString("es-ES", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  const notas = "Email: " + email + (notasTexto ? "\n" + notasTexto : "");
+  const notas = notasTexto;
 
   return {
     nombre,
     telefono,
+    email,
     recogida: fechaLegible + " · " + hora,
     lineas,
     total: Math.round(calcularTotal() * 100) / 100,
