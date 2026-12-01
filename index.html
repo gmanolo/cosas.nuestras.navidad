@@ -27,9 +27,10 @@
   input, select, textarea { width:100%; padding:11px 12px; border:1px solid #cfc3ad; border-radius:10px; font:inherit; background:#fff; }
   textarea { min-height:70px; resize:vertical; }
   .botones { display:flex; flex-direction:column; gap:10px; margin-top:18px; }
-  .btn { display:block; text-align:center; text-decoration:none; padding:14px; border-radius:12px; font-weight:700; font-size:1rem; border:none; cursor:pointer; color:#fff; }
-  .btn-mail { background:var(--rojo); }
+  .btn { display:block; text-align:center; padding:14px; border-radius:12px; font-weight:700; font-size:1rem; border:none; cursor:pointer; color:#fff; background:var(--rojo); }
+  .btn:disabled { opacity:.6; cursor:default; }
   .aviso { color:#8a1c17; font-size:.9rem; margin-top:10px; min-height:1.2em; }
+  .exito { color:var(--verde); font-size:1rem; font-weight:700; margin-top:10px; min-height:1.2em; }
   .nota { color:var(--gris); font-size:.85rem; margin-top:12px; }
   footer { text-align:center; color:var(--gris); font-size:.85rem; padding:8px 16px 28px; }
 </style>
@@ -83,21 +84,22 @@
     <textarea id="notas" placeholder="Alergias, aclaraciones, etc."></textarea>
 
     <div class="aviso" id="aviso"></div>
+    <div class="exito" id="exito"></div>
 
     <div class="botones">
-      <button class="btn btn-mail" id="btnMail" type="button">Enviar pedido por correo</button>
+      <button class="btn" id="btnEnviar" type="button">Enviar pedido</button>
     </div>
-    <p class="nota">Al pulsar, se abrirá tu correo con el pedido ya escrito. Solo tienes que pulsar Enviar.</p>
+    <p class="nota">Al enviar, tu pedido queda registrado. El pago se realiza en la recogida.</p>
   </section>
 </main>
 
 <footer>Pedidos sin pago online. El pago se realiza en la recogida.</footer>
 
 <script>
-// ===== CONFIGURACIÓN DE CONTACTO: edita este valor =====
-const EMAIL = "cosas.nuestras.navidad@gmail.com";   // Correo que recibirá los pedidos
+// ===== CONFIGURACIÓN: URL de la aplicación web de Google Apps Script =====
+const SCRIPT_URL = "https://script.google.com/macros/s/AKfycby2GQS2aRI9pqtwfZmGGTgmUCmuTSqYnaDEcZ5LdjftQTp3pAWtRcKH9ieQCxFkH5DP/exec";
 const TITULO = "Mercadillo de Navidad";
-// ======================================================
+// ==========================================================================
 
 const fmt = n => n.toFixed(2).replace(".", ",") + " €";
 const filas = Array.from(document.querySelectorAll(".prod"));
@@ -120,7 +122,7 @@ filas.forEach(f => {
   f.querySelector(".menos").addEventListener("click", () => cambiar(f, -1));
 });
 
-function construirPedido() {
+function leerPedido() {
   const aviso = document.getElementById("aviso");
   aviso.textContent = "";
   const nombre = document.getElementById("nombre").value.trim();
@@ -130,34 +132,49 @@ function construirPedido() {
 
   const lineas = filas.filter(f => cantidad(f) > 0).map(f => {
     const c = cantidad(f), p = parseFloat(f.dataset.precio);
-    return `- ${c} x ${f.dataset.nombre} (${fmt(p * c)})`;
+    return `${c} x ${f.dataset.nombre} (${fmt(p * c)})`;
   });
 
   if (lineas.length === 0) { aviso.textContent = "Añade al menos un producto."; return null; }
   if (!nombre || !telefono) { aviso.textContent = "Rellena nombre y teléfono."; return null; }
   if (!recogida) { aviso.textContent = "Elige un día y hora de recogida."; return null; }
 
-  const total = calcularTotal();
   return {
-    asunto: `Pedido ${TITULO} - ${nombre}`,
-    texto:
-`NUEVO PEDIDO - ${TITULO}
-
-Nombre: ${nombre}
-Teléfono: ${telefono}
-Recogida: ${recogida}
-
-Pedido:
-${lineas.join("\n")}
-
-Total: ${fmt(total)}${notas ? "\n\nNotas: " + notas : ""}`
+    nombre,
+    telefono,
+    recogida,
+    pedido: lineas.join(" | "),
+    total: fmt(calcularTotal()),
+    notas
   };
 }
 
-document.getElementById("btnMail").addEventListener("click", () => {
-  const p = construirPedido();
-  if (!p) return;
-  window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(p.asunto)}&body=${encodeURIComponent(p.texto)}`;
+document.getElementById("btnEnviar").addEventListener("click", async () => {
+  const datos = leerPedido();
+  if (!datos) return;
+
+  const boton = document.getElementById("btnEnviar");
+  const exito = document.getElementById("exito");
+  boton.disabled = true;
+  boton.textContent = "Enviando...";
+  exito.textContent = "";
+
+  try {
+    // mode "no-cors": Apps Script no devuelve cabeceras CORS, así que la respuesta no es legible.
+    // Los datos sí llegan a la hoja.
+    await fetch(SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(datos)
+    });
+    exito.textContent = "¡Pedido enviado! Recógelo en el día y hora que has elegido.";
+    boton.textContent = "Pedido enviado";
+  } catch (err) {
+    document.getElementById("aviso").textContent = "No se pudo enviar el pedido. Revisa tu conexión e inténtalo de nuevo.";
+    boton.disabled = false;
+    boton.textContent = "Enviar pedido";
+  }
 });
 </script>
 </body>
