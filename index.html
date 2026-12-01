@@ -144,6 +144,7 @@
     cursor: pointer; box-shadow: 0 6px 16px rgba(107, 31, 58, .25);
   }
   .btn:disabled { opacity: .6; cursor: default; }
+  .aviso-orientativo { background:#fff6e0; border:1px solid var(--oro); border-radius:10px; padding:10px 12px; margin-top:12px; font-size:.95rem; color:var(--texto); }
   .aviso { color: #9b1c1c; font-size: .95rem; margin-top: 12px; min-height: 1.2em; font-weight: 600; }
   .exito {
     color: #245a33; background: #e9f3ea; border-radius: 12px; padding: 12px;
@@ -276,6 +277,10 @@
       <option value="16:00 - 18:00">16:00 - 18:00</option>
       <option value="18:00 - 20:00">18:00 - 20:00</option>
     </select>
+
+    <div class="aviso-orientativo">
+      <strong>Fecha y hora orientativas.</strong> Las confirmaremos por teléfono o correo cuando recibamos tu pedido.
+    </div>
 
     <label for="notas">Notas (opcional)</label>
     <textarea id="notas" placeholder="Alergias, aclaraciones, etc."></textarea>
