@@ -40,7 +40,10 @@
     border-radius: 999px; padding: 4px 14px; font: inherit; font-size: .85rem;
     letter-spacing: .14em; cursor: pointer;
   }
+  .idiomas button { display: inline-flex; align-items: center; gap: 6px; }
+  .idiomas button svg { border-radius: 2px; box-shadow: 0 0 0 1px rgba(184,152,90,.35); }
   .idiomas button.activo { background: var(--oro); color: #fff; }
+  .idiomas button.activo svg { box-shadow: 0 0 0 1px #fff; }
 
   /* Cabecera */
   .hero {
@@ -175,8 +178,8 @@
 <body>
 
 <nav class="idiomas" aria-label="Idioma">
-  <button type="button" data-lang="es" class="activo">ES</button>
-  <button type="button" data-lang="fr">FR</button>
+  <button type="button" data-lang="es" class="activo"><svg width="18" height="12" viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="2" fill="#e8a7a7"/><rect y="0.5" width="3" height="1" fill="#f4e2a8"/></svg>ES</button>
+  <button type="button" data-lang="fr"><svg width="18" height="12" viewBox="0 0 3 2" aria-hidden="true"><rect width="1" height="2" fill="#9d9aa3"/><rect x="1" width="1" height="2" fill="#f4e2a8"/><rect x="2" width="1" height="2" fill="#e8a7a7"/></svg>BE</button>
 </nav>
 
 <header class="hero">
@@ -381,7 +384,7 @@ const t = clave => T[idioma][clave];
 
 function aplicarIdioma(lang) {
   idioma = lang;
-  document.documentElement.lang = lang;
+  document.documentElement.lang = lang === "fr" ? "fr-BE" : "es";
   document.title = T[lang].titulo + " · Las Delicias de Véronique";
   document.querySelectorAll("[data-i18n]").forEach(el => { el.innerHTML = T[lang][el.dataset.i18n]; });
   document.querySelectorAll("[data-i18n-ph]").forEach(el => { el.placeholder = T[lang][el.dataset.i18nPh]; });
